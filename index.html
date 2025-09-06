@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PathFinder - Your Career Guidance Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+
+        .header h1 {
+            color: #4a5568;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .quiz-section {
+            grid-column: 1 / -1;
+        }
+
+        .quiz-container {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .question {
+            margin-bottom: 20px;
+        }
+
+        .question h3 {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.02);
+        }
+
+        .option.selected {
+            border-color: #fff;
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .results {
+            display: none;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .results h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .recommendation {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .colleges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .college-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 10px;
+            color: #2d3748;
+        }
+
+        .college-card h4 {
+            margin-bottom: 10px;
+            color: #744210;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .timeline {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+
+        .timeline-item {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 5px solid #e17055;
+        }
+
+        .parent-mode {
+            background: linear-gradient(135deg, #81ecec 0%, #6c5ce7 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .language-selector {
+            margin-bottom: 20px;
+        }
+
+        .language-selector select {
+            padding: 10px 15px;
+            border-radius: 25px;
+            border: none;
+            font-size: 1rem;
+            background: white;
+            color: #333;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="language-selector">
+                <select id="languageSelect">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                    <option value="ur">اردو</option>
+                    <option value="pa">ਪੰਜਾਬੀ</option>
+                </select>
+            </div>
+            <h1>🎯 PathFinder</h1>
+            <p>Your AI-powered career guidance platform for government colleges</p>
+        </header>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📋</div>
+                <h3>Aptitude Quiz</h3>
+                <p>Discover your strengths and interests through our scientifically designed assessment</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏫</div>
+                <h3>College Finder</h3>
+                <p>Find nearby government colleges with detailed information about courses and facilities</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🚀</div>
+                <h3>Career Mapping</h3>
+                <p>Visualize career paths from your chosen degree to job opportunities</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Scholarships</h3>
+                <p>Get alerts about scholarships and financial aid opportunities</p>
+            </div>
+        </div>
+
+        <div class="parent-mode">
+            <h2>👨‍👩‍👧‍👦 Parent Mode</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;">
+                <div style="background: rgba(255, 255, 255, 0.2); padding: 20px; border-radius: 10px;">
+                    <h4>📊 ROI Analysis</h4>
+                    <p>Course fees vs expected salary after graduation</p>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.2); padding: 20px; border-radius: 10px;">
+                    <h4>🏠 Distance & Hostel</h4>
+                    <p>Travel requirements and accommodation options</p>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.2); padding: 20px; border-radius: 10px;">
+                    <h4>🎯 Government Jobs</h4>
+                    <p>Direct pathways to civil services and PSU roles</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="card quiz-section">
+                <div class="quiz-container">
+                    <h2>🧠 Career Aptitude Assessment</h2>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div id="quiz-content">
+                        <div class="question">
+                            <h3 id="question-text">Which activities do you enjoy most?</h3>
+                            <div class="options" id="options-container">
+                                <div class="option" data-value="science">🔬 Conducting experiments and solving problems</div>
+                                <div class="option" data-value="arts">🎨 Creative writing and artistic expression</div>
+                                <div class="option" data-value="commerce">💼 Managing money and business activities</div>
+                                <div class="option" data-value="social">🤝 Helping people and community service</div>
+                            </div>
+                        </div>
+                        <button class="btn" id="nextBtn" onclick="nextQuestion()">Next Question</button>
+                    </div>
+                    
+                    <div class="results" id="results">
+                        <h3>🎉 Your Personalized Career Recommendations</h3>
+                        <div id="recommendations"></div>
+                        <button class="btn" onclick="showColleges()">Find Nearby Colleges</button>
+                        <button class="btn" onclick="showTimeline()">View Timeline</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🗺 Course to Career Map</h2>
+                <div style="background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%); padding: 20px; border-radius: 10px; color: white; margin-bottom: 15px;">
+                    <h4>B.Sc. Computer Science</h4>
+                    <p>↓ Skills: Programming, Database, Web Dev</p>
+                    <p>↓ Jobs: Software Engineer, Data Analyst</p>
+                    <p>💰 Salary: ₹3-8 LPA</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #fd79a8 0%, #e84393 100%); padding: 20px; border-radius: 10px; color: white; margin-bottom: 15px;">
+                    <h4>B.Com</h4>
+                    <p>↓ Skills: Accounting, Finance, Taxation</p>
+                    <p>↓ Jobs: Accountant, Bank Officer, CA</p>
+                    <p>💰 Salary: ₹2-6 LPA</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #00b894 0%, #00a085 100%); padding: 20px; border-radius: 10px; color: white;">
+                    <h4>BA English</h4>
+                    <p>↓ Skills: Communication, Writing, Research</p>
+                    <p>↓ Jobs: Content Writer, Teacher, Journalist</p>
+                    <p>💰 Salary: ₹2-5 LPA</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="timeline" id="timelineSection" style="display: none;">
+            <h2>📅 Important Timeline & Alerts</h2>
+            <div class="timeline-item">
+                <h4>🎓 College Admissions</h4>
+                <p><strong>Deadline:</strong> June 30, 2025</p>
+                <p>Application process for undergraduate courses in government colleges</p>
+            </div>
+            <div class="timeline-item">
+                <h4>💰 Scholarship Applications</h4>
+                <p><strong>Deadline:</strong> July 15, 2025</p>
+                <p>National and state-level scholarship programs</p>
+            </div>
+            <div class="timeline-item">
+                <h4>📋 Entrance Exams</h4>
+                <p><strong>Registration:</strong> May 1 - May 31, 2025</p>
+                <p>Common entrance tests for professional courses</p>
+            </div>
+        </div>
+
+        <div id="collegesSection" style="display: none;">
+            <div class="card">
+                <h2>🏫 Nearby Government Colleges</h2>
+                <div class="colleges-grid">
+                    <div class="college-card">
+                        <h4>Government College, Sector 14</h4>
+                        <p><strong>Distance:</strong> 5.2 km</p>
+                        <p><strong>Courses:</strong> BA, BSc, BCom</p>
+                        <p><strong>Fees:</strong> ₹8,000/year</p>
+                        <p><strong>Facilities:</strong> Library, Labs, Hostel ✅</p>
+                        <button class="btn" style="font-size: 0.9rem; padding: 10px 20px;">Compare</button>
+                    </div>
+                    <div class="college-card">
+                        <h4>DAV College, Sector 10</h4>
+                        <p><strong>Distance:</strong> 3.8 km</p>
+                        <p><strong>Courses:</strong> BCA, BBA, BA</p>
+                        <p><strong>Fees:</strong> ₹12,000/year</p>
+                        <p><strong>Facilities:</strong> Library, Computer Lab</p>
+                        <button class="btn" style="font-size: 0.9rem; padding: 10px 20px;">Compare</button>
+                    </div>
+                    <div class="college-card">
+                        <h4>MCM College, Sector 36</h4>
+                        <p><strong>Distance:</strong> 8.1 km</p>
+                        <p><strong>Courses:</strong> BSc, MSc, BA</p>
+                        <p><strong>Fees:</strong> ₹10,000/year</p>
+                        <p><strong>Facilities:</strong> Library, Labs, Sports</p>
+                        <button class="btn" style="font-size: 0.9rem; padding: 10px 20px;">Compare</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📊 Counsellor Dashboard</h2>
+            <p style="color: #718096; margin-bottom: 20px;">Real-time insights for educators and counsellors</p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                <div style="background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
+                    <h3>156</h3>
+                    <p>Students Assessed</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #fd79a8 0%, #e84393 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
+                    <h3>89</h3>
+                    <p>Applications Started</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%); padding: 20px; border-radius: 10px; color: white; text-align: center;">
+                    <h3>45</h3>
+                    <p>Scholarships Matched</p>
+                </div>
+            </div>
+            <button class="btn" style="margin-top: 20px;">Export Report</button>
+        </div>
+
+        <footer style="text-align: center; margin-top: 50px; padding: 30px; background: rgba(255, 255, 255, 0.95); border-radius: 15px;">
+            <h3 style="color: #4a5568; margin-bottom: 15px;">🚀 Ready to Transform Education?</h3>
+            <p style="color: #718096; margin-bottom: 20px;">Join thousands of students finding their perfect career path through PathFinder</p>
+            <button class="btn" onclick="startDemo()">Start Free Demo</button>
+            <button class="btn" onclick="contactSupport()">Contact Support</button>
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #e2e8f0; color: #a0aec0;">
+                <p>🔒 Your data stays private • 🌍 Works offline • 🏛 Government college focused</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Quiz functionality
+        let currentQuestion = 0;
+        let userResponses = [];
+        let quizData = [
+            {
+                question: "Which activities do you enjoy most?",
+                options: [
+                    { text: "🔬 Conducting experiments and solving problems", value: "science" },
+                    { text: "🎨 Creative writing and artistic expression", value: "arts" },
+                    { text: "💼 Managing money and business activities", value: "commerce" },
+                    { text: "🤝 Helping people and community service", value: "social" }
+                ]
+            },
+            {
+                question: "What type of learning environment do you prefer?",
+                options: [
+                    { text: "🧪 Laboratory with practical experiments", value: "science" },
+                    { text: "🎭 Studio with creative projects", value: "arts" },
+                    { text: "💻 Classroom with case studies", value: "commerce" },
+                    { text: "👥 Group discussions and field work", value: "social" }
+                ]
+            },
+            {
+                question: "Which career outcomes appeal to you most?",
+                options: [
+                    { text: "🔬 Research scientist or engineer", value: "science" },
+                    { text: "📝 Writer or designer", value: "arts" },
+                    { text: "💼 Business manager or entrepreneur", value: "commerce" },
+                    { text: "🏥 Teacher or social worker", value: "social" }
+                ]
+            },
+            {
+                question: "What motivates you most in your studies?",
+                options: [
+                    { text: "🧠 Understanding how things work", value: "science" },
+                    { text: "🎨 Expressing creativity and ideas", value: "arts" },
+                    { text: "💰 Building financial success", value: "commerce" },
+                    { text: "❤ Making a positive impact", value: "social" }
+                ]
+            }
+        ];
+
+        function updateQuestion() {
+            if (currentQuestion < quizData.length) {
+                document.getElementById('question-text').textContent = quizData[currentQuestion].question;
+                const optionsContainer = document.getElementById('options-container');
+                optionsContainer.innerHTML = '';
+                
+                quizData[currentQuestion].options.forEach(option => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'option';
+                    optionDiv.dataset.value = option.value;
+                    optionDiv.textContent = option.text;
+                    optionDiv.onclick = () => selectOption(optionDiv);
+                    optionsContainer.appendChild(optionDiv);
+                });
+                
+                updateProgress();
+            }
+        }
+
+        function selectOption(element) {
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function nextQuestion() {
+            const selected = document.querySelector('.option.selected');
+            if (!selected) {
+                alert('Please select an option before continuing.');
+                return;
+            }
+            
+            userResponses.push(selected.dataset.value);
+            currentQuestion++;
+            
+            if (currentQuestion < quizData.length) {
+                updateQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            // Calculate recommendations based on responses
+            const counts = userResponses.reduce((acc, response) => {
+                acc[response] = (acc[response] || 0) + 1;
+                return acc;
+            }, {});
+            
+            const recommendations = Object.entries(counts)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 2);
+            
+            document.getElementById('quiz-content').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            
+            const recommendationsDiv = document.getElementById('recommendations');
+            recommendationsDiv.innerHTML = '';
+            
+            const streamMap = {
+                science: { name: 'Science Stream', courses: 'B.Sc, B.Tech, Medical', icon: '🔬' },
+                arts: { name: 'Arts Stream', courses: 'BA, BFA, Journalism', icon: '🎨' },
+                commerce: { name: 'Commerce Stream', courses: 'B.Com, BBA, CA', icon: '💼' },
+                social: { name: 'Social Sciences', courses: 'BA Psychology, Social Work', icon: '🤝' }
+            };
+            
+            recommendations.forEach(([stream, score]) => {
+                const percentage = Math.round((score / userResponses.length) * 100);
+                const info = streamMap[stream];
+                const recDiv = document.createElement('div');
+                recDiv.className = 'recommendation';
+                recDiv.innerHTML = `
+                    <h4>${info.icon} ${info.name} - ${percentage}% Match</h4>
+                    <p><strong>Recommended Courses:</strong> ${info.courses}</p>
+                    <p><strong>Why this fits:</strong> Based on your interests and aptitude responses</p>
+                `;
+                recommendationsDiv.appendChild(recDiv);
+            });
+        }
+
+        function showColleges() {
+            document.getElementById('collegesSection').style.display = 'block';
+            document.getElementById('collegesSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showTimeline() {
+            document.getElementById('timelineSection').style.display = 'block';
+            document.getElementById('timelineSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function startDemo() {
+            currentQuestion = 0;
+            userResponses = [];
+            document.getElementById('quiz-content').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            updateQuestion();
+        }
+
+        function contactSupport() {
+            alert('📞 Contact Support:\nEmail: support@pathfinder.gov.in\nPhone: 1800-PATHFINDER\n🌐 Available in Hindi, English, Urdu, Punjabi');
+        }
+
+        // Language selector functionality
+        document.getElementById('languageSelect').addEventListener('change', function(e) {
+            const selectedLang = e.target.value;
+            // In a real implementation, this would change the UI language
+            alert(Language switched to: ${e.target.options[e.target.selectedIndex].text}\n(Demo functionality - full multilingual support in production));
+        });
+
+        // Initialize quiz on load
+        window.addEventListener('load', function() {
+            updateQuestion();
+        });
+
+        // Offline functionality simulation
+        window.addEventListener('online', function() {
+            console.log('Online - syncing data...');
+        });
+
+        window.addEventListener('offline', function() {
+            console.log('Offline mode - data cached locally');
+        });
+    </script>
+</body>
+</html>
